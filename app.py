@@ -4,7 +4,7 @@ import rsa_core
 
 import random
 
-st.set_page_config(page_title="RSA Visualizer", layout="wide")
+st.set_page_config(page_title="CPE 532 Group 1", layout="wide")
 
 hide_streamlit_style = """
 <style>
