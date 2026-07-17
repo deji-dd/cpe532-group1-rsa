@@ -3,7 +3,7 @@ module.exports = {
     {
       name: "rsa-streamlit",
       script: "python3",
-      args: "-m streamlit run app.py --server.port 8501 --server.headless true",
+      args: "-m streamlit run app.py --server.port 8501 --server.headless true --server.address 0.0.0.0 --server.enableCORS false --server.enableXsrfProtection false",
       interpreter: "none",
       autorestart: true,
       watch: false,

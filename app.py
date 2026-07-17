@@ -17,7 +17,7 @@ footer {visibility: hidden;}
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
 
 st.title("CPE 532 Group 1 RSA Encryption Assignment")
-st.markdown("A clean, interactive demonstration of textbook RSA algorithm parameters, encryption, transmission, and decryption.")
+st.markdown("An interactive demonstration of RSA algorithm parameters, encryption, transmission, and decryption.")
 
 # State initialization
 if 'public_key' not in st.session_state:
