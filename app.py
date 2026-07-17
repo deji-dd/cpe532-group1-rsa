@@ -52,7 +52,19 @@ with col_key2:
         e, n = st.session_state.public_key
         d, _ = st.session_state.private_key
         st.success("Keys successfully generated!")
-        st.code(f"p = {st.session_state.p}\nq = {st.session_state.q}\n\nModulus (n) = {n}\n\nPublic Exponent (e) = {e}\nPrivate Exponent (d) = {d}", language="text")
+        with st.expander("Show Math (Key Generation)", expanded=True):
+            st.markdown("**1. Choose two prime numbers, $p$ and $q$:**")
+            st.latex(rf"p = {st.session_state.p}")
+            st.latex(rf"q = {st.session_state.q}")
+            st.markdown("**2. Compute the modulus, $n = p \\times q$:**")
+            st.latex(rf"n = {n}")
+            st.markdown("**3. Compute Euler's Totient, $\\phi(n) = (p-1)(q-1)$:**")
+            phi_n = (st.session_state.p - 1) * (st.session_state.q - 1)
+            st.latex(rf"\phi(n) = {phi_n}")
+            st.markdown("**4. Choose a public exponent $e$ such that $1 < e < \\phi(n)$ and $\\gcd(e, \\phi(n)) = 1$:**")
+            st.latex(rf"e = {e}")
+            st.markdown("**5. Compute the private exponent $d$ (Modular Inverse of $e \\pmod{\\phi(n)}$):**")
+            st.latex(rf"d \\equiv e^{{-1}} \\pmod{{\\phi(n)}} \\implies d = {d}")
 
 st.divider()
 
@@ -185,3 +197,17 @@ if st.session_state.transmission_done:
             st.markdown(f"**ASCII:** `{m_val}` → **Character:** `{first_char}`")
 else:
     st.warning("Waiting for ciphertext...")
+
+if st.session_state.decrypted_msg is not None:
+    st.divider()
+    st.header("Proof of Correctness")
+    st.markdown("Why does $C^d \\pmod{n}$ perfectly reverse $M^e \\pmod{n}$?")
+    with st.expander("Show Mathematical Proof", expanded=False):
+        st.markdown("According to the rules of modular arithmetic and Euler's Totient Theorem, we can prove that decryption will always yield the original message:")
+        st.latex(r"C \equiv M^e \pmod{n}")
+        st.latex(r"M' \equiv C^d \equiv (M^e)^d \equiv M^{ed} \pmod{n}")
+        st.markdown(r"Since $d \equiv e^{-1} \pmod{\phi(n)}$, we know that $ed = 1 + k\phi(n)$ for some integer $k$.")
+        st.latex(r"M^{ed} \equiv M^{1 + k\phi(n)} \equiv M^1 \cdot (M^{\phi(n)})^k \pmod{n}")
+        st.markdown(r"By **Euler's Theorem**, $M^{\phi(n)} \equiv 1 \pmod{n}$.")
+        st.latex(r"M \cdot (1)^k \equiv M \pmod{n}")
+        st.success("Thus, the decrypted message is mathematically guaranteed to equal the original message $M$!")
