@@ -19,6 +19,37 @@ st.markdown(hide_streamlit_style, unsafe_allow_html=True)
 st.title("CPE 532 Group 1 RSA Encryption Assignment")
 st.markdown("An interactive demonstration of RSA algorithm parameters, encryption, transmission, and decryption.")
 
+with st.expander("System Architecture & Data Flow Diagram", expanded=False):
+    st.graphviz_chart("""
+    digraph RSA_Protocol {
+        rankdir=LR;
+        node [shape=box, style="rounded,filled", fillcolor="#f8f9fa", fontname="sans-serif", color="#6c757d"];
+        
+        subgraph cluster_bob {
+            label = "Bob (Recipient)";
+            style = dashed;
+            color = "#0d6efd";
+            Bob_KeyGen [label="1. Key Generation\nCompute (e,n) & (d,n)", fillcolor="#e7f1ff"];
+            Bob_Decrypt [label="4. Decrypt Payload\nM = C^d mod n", fillcolor="#d1e7dd"];
+        }
+        
+        subgraph cluster_alice {
+            label = "Alice (Sender)";
+            style = dashed;
+            color = "#fd7e14";
+            Alice_Encrypt [label="3. Encrypt Message\nC = M^e mod n", fillcolor="#ffe5d0"];
+        }
+        
+        Public_Directory [label="Public Key Directory\nPublic Key (e, n)", shape=ellipse, fillcolor="#fff3cd"];
+        Channel [label="Transmission Channel\n[ Ciphertext C ]", shape=diamond, fillcolor="#f8d7da"];
+        
+        Bob_KeyGen -> Public_Directory [label="Publish Public Key"];
+        Public_Directory -> Alice_Encrypt [label="Fetch Public Key"];
+        Alice_Encrypt -> Channel [label="Transmit Ciphertext"];
+        Channel -> Bob_Decrypt [label="Receive Ciphertext"];
+    }
+    """)
+
 # State initialization
 if 'public_key' not in st.session_state:
     st.session_state.public_key = None
@@ -104,10 +135,24 @@ if st.session_state.public_key:
         m_val = ord(first_char)
         c_val = st.session_state.ciphertext[0]
         e, n = st.session_state.public_key
-        with st.expander("Show Math (First Character)", expanded=True):
+        with st.expander("Show Detailed Math & Character Transformation Table", expanded=True):
+            st.markdown("#### First Character Sample Step:")
             st.markdown(f"**Character:** `{first_char}` → **ASCII:** `{m_val}`")
-            st.latex(rf"C = {m_val}^{{{e}}} \pmod{{{n}}}")
-            st.latex(rf"C = {c_val}")
+            st.latex(rf"C = {m_val}^{{{e}}} \pmod{{{n}}} = {c_val}")
+            
+            st.markdown("#### Full Message Character-by-Character Transformation Table:")
+            table_data = []
+            for idx, ch in enumerate(st.session_state.message_to_encrypt):
+                ascii_code = ord(ch)
+                cipher_block = st.session_state.ciphertext[idx]
+                table_data.append({
+                    "Index": idx + 1,
+                    "Character": ch,
+                    "ASCII Code (M)": ascii_code,
+                    "Formula": f"{ascii_code}^{e} mod n",
+                    "Ciphertext Block (C)": str(cipher_block)
+                })
+            st.table(table_data)
             
 else:
     st.warning("Waiting for Bob to generate his keys.")
@@ -190,11 +235,25 @@ if st.session_state.transmission_done:
         first_char = st.session_state.decrypted_msg[0]
         m_val = ord(first_char)
         d, n = st.session_state.private_key
-        with st.expander("Show Math (First Character)", expanded=True):
+        with st.expander("Show Detailed Math & Character Decryption Table", expanded=True):
+            st.markdown("#### First Ciphertext Block Sample Step:")
             st.markdown(f"**Ciphertext Block:** `{c_val}`")
-            st.latex(rf"M = {c_val}^{{{d}}} \pmod{{{n}}}")
-            st.latex(rf"M = {m_val}")
-            st.markdown(f"**ASCII:** `{m_val}` → **Character:** `{first_char}`")
+            st.latex(rf"M = {c_val}^{{{d}}} \pmod{{{n}}} = {m_val}")
+            st.markdown(f"**ASCII Code:** `{m_val}` → **Recovered Character:** `{first_char}`")
+            
+            st.markdown("#### Full Message Character-by-Character Decryption Table:")
+            dec_table_data = []
+            for idx, ch in enumerate(st.session_state.decrypted_msg):
+                ascii_code = ord(ch)
+                cipher_block = st.session_state.ciphertext[idx]
+                dec_table_data.append({
+                    "Index": idx + 1,
+                    "Ciphertext Block (C)": str(cipher_block),
+                    "Formula": f"{cipher_block}^{d} mod n",
+                    "Decoded ASCII (M)": ascii_code,
+                    "Recovered Character": ch
+                })
+            st.table(dec_table_data)
 else:
     st.warning("Waiting for ciphertext...")
 
