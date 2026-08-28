@@ -1,5 +1,15 @@
+# Node / Bun / Vite
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Python / Legacy
 venv/
 __pycache__/
 .streamlit/
 *.pyc
+
+# OS
 .DS_Store
+.env
